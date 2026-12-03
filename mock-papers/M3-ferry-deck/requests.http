@@ -1,0 +1,68 @@
+### M3 Ferry deck mock – demo requests (IntelliJ Ultimate HTTP Client). Start FerryApplication first (port 8080). Swagger UI: http://localhost:8080/swagger-ui.html.
+### POST and DELETE change the in-memory data: restart the app to get back to the seed state.
+
+### List all vehicles
+GET http://localhost:8080/vehicles
+
+### Car 1 -> {"deckCm":540}  (450 + 60 + 10 x 3 started 500 kg blocks)
+GET http://localhost:8080/vehicles/1/deck
+
+### Car 2 -> {"deckCm":630}  (520 + 60 + 10 x 5)
+GET http://localhost:8080/vehicles/2/deck
+
+### Lorry 3 -> {"deckCm":1890}  (1650 + 120 + 40 x 3)
+GET http://localhost:8080/vehicles/3/deck
+
+### Load at 3000 cm / 20000 kg -> selected [3,1], skipped [2] (on weight); deckUsed 2430, weightUsed 19320
+GET http://localhost:8080/vehicles/load?deckCm=3000&maxWeightKg=20000
+
+### Exclude hazardous at 1100 cm -> selected [2], skipped [1] (on deck); Lorry 3 in neither list
+GET http://localhost:8080/vehicles/load?deckCm=1100&maxWeightKg=20000&excludeHazardous=true
+
+### Same without excludeHazardous (defaults to false) -> selected [2], skipped [3,1]
+GET http://localhost:8080/vehicles/load?deckCm=1100&maxWeightKg=20000
+
+### Add a lorry -> 201 Created
+POST http://localhost:8080/vehicles/lorry
+Content-Type: application/json
+
+{"id":4,"lengthCm":1200,"weightKg":9500,"axles":2,"hazardousLoad":false}
+
+### The new lorry -> {"deckCm":1400}
+GET http://localhost:8080/vehicles/4/deck
+
+### Load at 3000 / 20000 after the POST -> selected [3,1], skipped [2,4]
+GET http://localhost:8080/vehicles/load?deckCm=3000&maxWeightKg=20000
+
+### Remove Lorry 3 -> 204 No Content
+DELETE http://localhost:8080/vehicles/3
+
+### Lorry 3 is gone -> 404 NOT_FOUND
+GET http://localhost:8080/vehicles/3/deck
+
+### Replan at 3000 / 20000 -> selected [2,4,1], skipped []; deckUsed 2570, weightUsed 12970
+GET http://localhost:8080/vehicles/load?deckCm=3000&maxWeightKg=20000
+
+### Unknown ID -> 404 NOT_FOUND
+GET http://localhost:8080/vehicles/999/deck
+
+### Delete an unknown ID -> 404 NOT_FOUND
+DELETE http://localhost:8080/vehicles/999
+
+### Bad deck length -> 400 BAD_REQUEST
+GET http://localhost:8080/vehicles/load?deckCm=0&maxWeightKg=20000
+
+### Bad weight limit -> 400 BAD_REQUEST
+GET http://localhost:8080/vehicles/load?deckCm=3000&maxWeightKg=-5
+
+### Out-of-range length (299) -> 400 BAD_REQUEST
+POST http://localhost:8080/vehicles/lorry
+Content-Type: application/json
+
+{"id":5,"lengthCm":299,"weightKg":9500,"axles":2,"hazardousLoad":false}
+
+### Duplicate ID (Car 2 exists) -> 400 BAD_REQUEST
+POST http://localhost:8080/vehicles/lorry
+Content-Type: application/json
+
+{"id":2,"lengthCm":1200,"weightKg":9500,"axles":2,"hazardousLoad":false}

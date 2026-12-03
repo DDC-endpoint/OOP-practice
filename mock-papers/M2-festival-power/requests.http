@@ -1,0 +1,52 @@
+### M2 Festival mock – demo requests (IntelliJ Ultimate HTTP Client). Start FestivalApplication first (port 8080). Swagger UI: http://localhost:8080/swagger-ui.html.
+
+### List all acts
+GET http://localhost:8080/acts
+
+### BandAct 1 -> {"powerUnits":28} (50 min = 4 started blocks)
+GET http://localhost:8080/acts/1/power
+
+### DjSet 3 -> {"powerUnits":22}
+GET http://localhost:8080/acts/3/power
+
+### Budget 60 -> selected [3,1], skipped [2], powerUsed 50, powerRemaining 10
+GET http://localhost:8080/acts/plan?budget=60
+
+### Slot cap: budget 100, 2 slots -> selected [3,2], skipped [1], powerUsed 70
+GET http://localhost:8080/acts/plan?budget=100&maxSlots=2
+
+### Priority filter: minPriority 2 -> selected [3], skipped [2]; act 1 is in neither list
+GET http://localhost:8080/acts/plan?budget=60&minPriority=2
+
+### Add a DJ set -> 201 Created
+POST http://localhost:8080/acts/dj
+Content-Type: application/json
+
+{"id":4,"durationMin":30,"crew":1,"decks":1,"encore":false}
+
+### The new set draws 12
+GET http://localhost:8080/acts/4/power
+
+### Replan after the POST -> selected [3,2,4], skipped [1] (slot cap), powerUsed 82, powerRemaining 38
+GET http://localhost:8080/acts/plan?budget=120
+
+### Unknown ID -> 404 NOT_FOUND
+GET http://localhost:8080/acts/999/power
+
+### Bad budget -> 400 BAD_REQUEST
+GET http://localhost:8080/acts/plan?budget=0
+
+### Bad minPriority -> 400 BAD_REQUEST
+GET http://localhost:8080/acts/plan?budget=60&minPriority=6
+
+### Invalid body (durationMin 9) -> 400 BAD_REQUEST
+POST http://localhost:8080/acts/dj
+Content-Type: application/json
+
+{"id":6,"durationMin":9,"crew":1,"decks":1,"encore":false}
+
+### Duplicate ID -> 400 BAD_REQUEST
+POST http://localhost:8080/acts/dj
+Content-Type: application/json
+
+{"id":1,"durationMin":30,"crew":1,"decks":1,"encore":false}

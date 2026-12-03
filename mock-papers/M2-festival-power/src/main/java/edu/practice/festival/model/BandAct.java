@@ -15,14 +15,15 @@ public class BandAct extends Act {
 
     @Override
     public int powerUnits() {
-        // TODO m2-1.1: return 3 x (started 15-minute blocks of durationMin) + 6 x ampBlocks + crew.
-        // Integer ceiling (no floating point), long intermediates, then Math.toIntExact.
-        throw new UnsupportedOperationException("m2: Task 1.1 BandAct.powerUnits");
+        long blocks = ((long) getDurationMin() + 14) / 15;          // started 15-minute blocks
+        long power = 3L * blocks + 6L * ampBlocks + getCrew();
+        return Math.toIntExact(power);
     }
 
     @Override
     public int priority() {
-        // TODO m2-1.2: a headliner is 4; otherwise durationMin >= 60 is 3; everything else is 1.
-        throw new UnsupportedOperationException("m2: Task 1.2 BandAct.priority");
+        if (headliner) return 4;
+        if (getDurationMin() >= 60) return 3;
+        return 1;
     }
 }

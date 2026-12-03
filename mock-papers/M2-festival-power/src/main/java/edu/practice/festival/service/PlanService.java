@@ -2,6 +2,7 @@ package edu.practice.festival.service;
 
 import edu.practice.festival.exception.ActNotFoundException;
 import edu.practice.festival.model.Act;
+import edu.practice.festival.model.DjSet;
 import edu.practice.festival.model.NewDjSet;
 import edu.practice.festival.model.PlanLine;
 import edu.practice.festival.model.StagePlan;
@@ -26,22 +27,56 @@ public class PlanService {
     }
 
     public int power(long id) {
-        // TODO m2-3.1: return the powerUnits() of the act with this ID; an unknown ID throws ActNotFoundException.
-        throw new UnsupportedOperationException("m2: Task 3.1 power");
+        Act act = repo.find(id);
+        if (act == null) throw new ActNotFoundException(id);
+        return act.powerUnits();
     }
 
     public Act addDj(NewDjSet body) {
-        // TODO m2-3.2: validate id 1-10,000, durationMin 10-240, crew 0-50, decks 1-8 and reject a duplicate ID
-        // (IllegalArgumentException for all of them); create the DjSet, compute its power, save it and return it.
-        throw new UnsupportedOperationException("m2: Task 3.2 addDj");
+        checkRange("id", body.getId(), 1, 10_000);
+        checkRange("durationMin", body.getDurationMin(), 10, 240);
+        checkRange("crew", body.getCrew(), 0, 50);
+        checkRange("decks", body.getDecks(), 1, 8);
+        if (repo.exists(body.getId())) {
+            throw new IllegalArgumentException("Act id already exists: " + body.getId());
+        }
+        DjSet dj = new DjSet(body.getId(), body.getDurationMin(), body.getCrew(), body.getDecks(), body.isEncore());
+        dj.powerUnits();   // compute the power before saving: an impossible value fails here, not later
+        repo.save(dj);
+        return dj;
     }
 
     public StagePlan plan(int budget, int maxSlots, int minPriority) {
-        // TODO m2-3.3: reject budget <= 0, maxSlots < 1, or minPriority outside 0-5 (IllegalArgumentException).
-        // TODO m2-2.3: keep acts with priority() >= minPriority; sort priority DESC, powerUnits ASC, ID ASC;
-        // walk the whole list and select an act if it fits the remaining budget AND fewer than maxSlots are selected,
-        // otherwise add its ID to skipped. Build a PlanLine per selected act. No concrete type checks.
-        throw new UnsupportedOperationException("m2: Task 2.3 plan");
+        if (budget <= 0) throw new IllegalArgumentException("budget must be positive");
+        if (maxSlots < 1) throw new IllegalArgumentException("maxSlots must be at least 1");
+        if (minPriority < 0 || minPriority > 5) throw new IllegalArgumentException("minPriority must be 0-5");
+
+        List<Act> eligible = new ArrayList<>();
+        for (Act act : repo.all()) {
+            if (act.priority() >= minPriority) eligible.add(act);
+        }
+        eligible.sort(Comparator.comparingInt(Act::priority).reversed()
+                .thenComparingInt(Act::powerUnits)
+                .thenComparingLong(Act::getId));
+
+        List<PlanLine> selected = new ArrayList<>();
+        List<Long> skipped = new ArrayList<>();
+        int remaining = budget;
+        for (Act act : eligible) {
+            int power = act.powerUnits();
+            if (power <= remaining && selected.size() < maxSlots) {
+                selected.add(new PlanLine(act.getId(), act.getType(), act.priority(), power));
+                remaining -= power;
+            } else {
+                skipped.add(act.getId());
+            }
+        }
+        return new StagePlan(budget, budget - remaining, remaining, selected, skipped);
     }
-    // You may add private helper methods.
+
+    private static void checkRange(String field, long value, long min, long max) {
+        if (value < min || value > max) {
+            throw new IllegalArgumentException(field + " must be " + min + "-" + max + " (was " + value + ")");
+        }
+    }
 }

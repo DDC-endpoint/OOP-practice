@@ -15,14 +15,15 @@ public class Car extends Vehicle {
 
     @Override
     public int deckCm() {
-        // TODO m3-1.1: lengthCm + 60 + 10 x the number of STARTED 500 kg blocks of weightKg (integer ceiling, no floating point).
-        // Use long for the intermediate arithmetic and Math.toIntExact for the result, so an overflow throws instead of wrapping.
-        throw new UnsupportedOperationException("m3: Task 1.1 Car.deckCm");
+        long blocks = (getWeightKg() + 499L) / 500;              // started 500 kg blocks, in long so it cannot overflow
+        long deck = (long) getLengthCm() + 60 + 10 * blocks;
+        return Math.toIntExact(deck);                             // ArithmeticException instead of a silent wrap
     }
 
     @Override
     public int priority() {
-        // TODO m3-1.2: a blue badge -> 4; otherwise 4 or more passengers -> 2; otherwise 1.
-        throw new UnsupportedOperationException("m3: Task 1.2 Car.priority");
+        if (blueBadge) return 4;
+        if (passengers >= 4) return 2;
+        return 1;
     }
 }

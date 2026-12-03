@@ -32,10 +32,25 @@ public class VehicleController {
         return service.all();
     }
 
-    // TODO m3-4.1: GET /vehicles/{id}/deck -> a DeckResponse, e.g. {"deckCm":540}.
-    // TODO m3-4.2: POST /vehicles/lorry with a NewLorry JSON body -> HTTP 201 Created with the created Lorry.
-    // TODO m3-4.3: GET /vehicles/load?deckCm=...&maxWeightKg=...&excludeHazardous=... -> the LoadPlan;
-    //              excludeHazardous defaults to false.
-    // TODO m3-4.4: DELETE /vehicles/{id} -> HTTP 204 No Content (an unknown ID gives 404 through your handler).
-    // Keep every handler thin: delegate all logic to LoadService.
+    @GetMapping("/{id}/deck")
+    public DeckResponse deck(@PathVariable long id) {
+        return new DeckResponse(service.deck(id));
+    }
+
+    @PostMapping("/lorry")
+    public ResponseEntity<Vehicle> addLorry(@RequestBody NewLorry body) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addLorry(body));
+    }
+
+    @GetMapping("/load")
+    public LoadPlan load(@RequestParam int deckCm, @RequestParam int maxWeightKg,
+                         @RequestParam(defaultValue = "false") boolean excludeHazardous) {
+        return service.load(deckCm, maxWeightKg, excludeHazardous);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> remove(@PathVariable long id) {
+        service.remove(id);
+        return ResponseEntity.noContent().build();
+    }
 }

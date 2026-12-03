@@ -31,9 +31,21 @@ public class ActController {
         return service.all();
     }
 
-    // TODO m2-4.1: GET /acts/{id}/power -> {"powerUnits":n} (wrap the service result in a PowerReading).
-    // TODO m2-4.2: POST /acts/dj with a NewDjSet JSON body -> HTTP 201 Created with the created DjSet.
-    // TODO m2-4.3: GET /acts/plan?budget=...&maxSlots=...&minPriority=... -> StagePlan;
-    //              budget is required, maxSlots defaults to 3 and minPriority defaults to 0.
-    // Delegate all logic to PlanService.
+    @GetMapping("/{id}/power")
+    public PowerReading power(@PathVariable long id) {
+        return new PowerReading(service.power(id));
+    }
+
+    @PostMapping("/dj")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Act addDj(@RequestBody NewDjSet body) {
+        return service.addDj(body);
+    }
+
+    @GetMapping("/plan")
+    public StagePlan plan(@RequestParam int budget,
+                          @RequestParam(defaultValue = "3") int maxSlots,
+                          @RequestParam(defaultValue = "0") int minPriority) {
+        return service.plan(budget, maxSlots, minPriority);
+    }
 }

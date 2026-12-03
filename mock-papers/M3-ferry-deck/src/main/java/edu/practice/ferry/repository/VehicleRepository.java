@@ -1,6 +1,7 @@
 package edu.practice.ferry.repository;
 
 import edu.practice.ferry.model.Car;
+import edu.practice.ferry.model.Lorry;
 import edu.practice.ferry.model.Vehicle;
 import org.springframework.stereotype.Repository;
 
@@ -16,7 +17,7 @@ public class VehicleRepository {
     public VehicleRepository() {
         vehicles.put(1L, new Car(1, 450, 1320, 5, false));
         vehicles.put(2L, new Car(2, 520, 2150, 2, true));
-        // TODO m3-2.1 (seed): after creating Lorry, add vehicles.put(3L, new Lorry(3, 1650, 18000, 3, true));
+        vehicles.put(3L, new Lorry(3, 1650, 18000, 3, true));
     }
 
     public Collection<Vehicle> all() { return List.copyOf(vehicles.values()); }

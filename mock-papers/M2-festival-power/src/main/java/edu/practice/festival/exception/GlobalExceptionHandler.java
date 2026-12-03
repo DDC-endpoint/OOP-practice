@@ -7,6 +7,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    // TODO m2-3.3: map IllegalArgumentException -> HTTP 400 with new ErrorResponse("BAD_REQUEST", message)
-    // and ActNotFoundException -> HTTP 404 with new ErrorResponse("NOT_FOUND", message).
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> badRequest(IllegalArgumentException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse("BAD_REQUEST", e.getMessage()));
+    }
+
+    @ExceptionHandler(ActNotFoundException.class)
+    public ResponseEntity<ErrorResponse> notFound(ActNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("NOT_FOUND", e.getMessage()));
+    }
 }

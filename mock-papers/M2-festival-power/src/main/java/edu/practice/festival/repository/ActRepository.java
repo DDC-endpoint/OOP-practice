@@ -2,6 +2,7 @@ package edu.practice.festival.repository;
 
 import edu.practice.festival.model.Act;
 import edu.practice.festival.model.BandAct;
+import edu.practice.festival.model.DjSet;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -16,7 +17,7 @@ public class ActRepository {
     public ActRepository() {
         acts.put(1L, new BandAct(1, 50, 4, 2, false));
         acts.put(2L, new BandAct(2, 90, 6, 4, true));
-        // TODO m2-2.1: after creating DjSet, add new DjSet(3, 45, 2, 2, true) here (and its import).
+        acts.put(3L, new DjSet(3, 45, 2, 2, true));
     }
 
     public Collection<Act> all() { return List.copyOf(acts.values()); }

@@ -35,14 +35,15 @@ public class Mark {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 2) {
-            System.err.println("Usage: java marking/Mark.java <paper-id> <projectDir>   (paper-id: m1 | p1 | p2 | p3)");
+            System.err.println("Usage: java marking/Mark.java <paper-id> <projectDir>   (paper-id: m1 | m2 | m3 | p1 | p2 | p3)");
             System.exit(64);
         }
         String id = args[0].toLowerCase(Locale.ROOT);
-        if (id.equals("m1")) {   // M1 follows the real exam's naming: the functional checks are Section C.
+        if (id.matches("m[123]")) {   // The mocks follow the real exam's naming: the functional checks are Section C.
             ALLOCATION.remove("SectionBTest");
             ALLOCATION.put("SectionCTest", 20);
         }
+        if (id.matches("m[23]")) JAVA_HOME_FOR_MAVEN = findJdk25();   // M2/M3 run the real exam stack: JDK 25 + Boot 4.1.1
         Path home = Paths.get(System.getProperty("marking.home", "marking")).toAbsolutePath().normalize();
         Path source = home.resolve(id).resolve("src/test/java/marking");
         Path project = Paths.get(args[1]).toAbsolutePath().normalize();
@@ -102,6 +103,26 @@ public class Mark {
         return totals;
     }
 
+    /** JAVA_HOME given to the Maven child process; null = inherit. */
+    static String JAVA_HOME_FOR_MAVEN = null;
+
+    /** JDK 25 for M2/M3: JAVA25_HOME, then C:\Program Files\Eclipse Adoptium\jdk-25*, then C:\Program Files\Java\jdk-25*. */
+    static String findJdk25() {
+        String env = System.getenv("JAVA25_HOME");
+        if (env != null && Files.isDirectory(Paths.get(env))) return env;
+        for (String root : List.of("C:/Program Files/Eclipse Adoptium", "C:/Program Files/Java", "/usr/lib/jvm")) {
+            Path dir = Paths.get(root);
+            if (!Files.isDirectory(dir)) continue;
+            try (Stream<Path> s = Files.list(dir)) {
+                Optional<Path> jdk = s.filter(x -> x.getFileName().toString().matches("(jdk-|temurin-|java-)25.*"))
+                        .filter(x -> Files.isDirectory(x.resolve("bin"))).sorted(Comparator.reverseOrder()).findFirst();
+                if (jdk.isPresent()) return jdk.get().toString();
+            } catch (IOException ignored) { }
+        }
+        System.err.println("WARNING: no JDK 25 found (set JAVA25_HOME). M2/M3 need JDK 25; using the inherited JAVA_HOME.");
+        return null;
+    }
+
     static List<String> runMaven(Path project) throws Exception {
         boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
         Path wrapper = project.resolve(windows ? "mvnw.cmd" : "mvnw");
@@ -110,7 +131,12 @@ public class Mark {
         if (windows) { cmd.add("cmd.exe"); cmd.add("/c"); cmd.add(wrapper.toString()); }
         else { wrapper.toFile().setExecutable(true); cmd.add(wrapper.toString()); }
         cmd.addAll(List.of("-B", "test", "-Dmaven.test.failure.ignore=true", "-Dsurefire.printSummary=false"));
-        Process p = new ProcessBuilder(cmd).directory(project.toFile()).redirectErrorStream(true).start();
+        ProcessBuilder pb = new ProcessBuilder(cmd).directory(project.toFile()).redirectErrorStream(true);
+        if (JAVA_HOME_FOR_MAVEN != null) {
+            pb.environment().put("JAVA_HOME", JAVA_HOME_FOR_MAVEN);
+            System.out.println("Using JDK 25: " + JAVA_HOME_FOR_MAVEN);
+        }
+        Process p = pb.start();
         List<String> lines = new ArrayList<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
             String line;

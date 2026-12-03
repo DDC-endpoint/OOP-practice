@@ -5,7 +5,7 @@ Practice for the **5COSC019W OOP Lab-Based Practical (LBP)**. It's worth 40% of 
 - **Question 1 – Section A** (Java/OOP) → **Question 2 – Section B** (Spring Boot/REST) → **Section C** (functional verification: the examiner runs your app). The starter includes Swagger UI.
 - Exactly **one** new Java class. Everything else goes under the `// TODO`s.
 
-The practice papers P1–P3 still use the older 100-minute, Section A/B format. **M1** follows the official format. This pack runs on JDK 17 / Spring Boot 3.3; the code you write is the same.
+The practice papers P1–P3 still use the older 100-minute, Section A/B format. **M1–M3** follow the official format. The drills, P1–P3 and M1 run on JDK 17 / Spring Boot 3.3. **M2 and M3 run the real exam stack: JDK 25 + Spring Boot 4.1.1.** The code you write is the same.
 
 A **viva** follows, where you explain your code.
 
@@ -77,9 +77,12 @@ Terminal alternative: `./mvnw -pl drills/d01-classes-constructors test` (Windows
 | P2 Drone dispatch | `past-papers/P2-drone` | official practice, moderate |
 | P3 Scheduler | `past-papers/P3-scheduler` | official practice, extreme (stretch) |
 | **M1 Courier** | `mock-papers/M1-courier` | **mock in the official format and the module mock's conventions:** 120 min, Q1/Q2/Section C, plain classes (no records, no `dto`), `GlobalExceptionHandler` + `ErrorResponse`, `/parcels` on port 8080, Swagger at `/swagger-ui.html` |
+| **M2 Festival power** | `mock-papers/M2-festival-power` | mock modelled on the module's MODERATE mock, slightly harder (ceiling maths, a slot cap, a three-key sort, query-parameter validation). **JDK 25 + Boot 4.1.1** |
+| **M3 Ferry deck** | `mock-papers/M3-ferry-deck` | same shape, slightly harder (two capacity limits, overriding a concrete method, `DELETE` → 204/404). **JDK 25 + Boot 4.1.1** |
 
 1. In IntelliJ: **File → Open →** the paper's folder (a separate window, like the real exam). Read `PAPER.md`.
-2. Set a timer for the paper's time: **M1 120 minutes** (110 to code and test + 10 to ZIP), **P1–P3 100 minutes**. Use no hints and no solutions. Keep the app compiling. Check your endpoints in Swagger UI as you go.
+   **M2/M3 need JDK 25.** In IntelliJ: **File → Project Structure → SDK →** pick JDK 25 (Temurin 25 is at `C:\Program Files\Eclipse Adoptium\jdk-25…`). From a terminal, set `JAVA_HOME` to it before `mvnw`. The marker finds JDK 25 on its own (or set `JAVA25_HOME`).
+2. Set a timer for the paper's time: **M1–M3 120 minutes** (110 to code and test + 10 to ZIP), **P1–P3 100 minutes**. Use no hints and no solutions. Keep the app compiling. Check your endpoints in Swagger UI as you go.
 
    **Don't change the supplied classes.** Only edit code under a `// TODO`, plus the one new class. In particular:
    - Ignore IntelliJ's **"Convert to record"** and other Alt+Enter suggestions on supplied classes.
@@ -89,7 +92,7 @@ Terminal alternative: `./mvnw -pl drills/d01-classes-constructors test` (Windows
    Breaking any of these can stop the marking tests compiling, and in the real exam it breaks the rules.
 3. Mark it from the repo root:
    ```bash
-   java marking/Mark.java p1 past-papers/P1-parking        # m1 | p1 | p2 | p3
+   java marking/Mark.java p1 past-papers/P1-parking        # m1 | m2 | m3 | p1 | p2 | p3
    ```
    On Windows you can also run `marking\mark.cmd p1 past-papers\P1-parking`. You'll get marks per task, out of 100. The score is an estimate built from the paper's stated rules. Staff marking and the viva can differ.
 4. Find the lowest task, then redo the drill for it.

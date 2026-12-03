@@ -1,6 +1,6 @@
 # Project Context
 
-_Last updated: 2026-11-20 after 003-d10-d11-exam-day-swagger and 004-m1-exam-conventions-and-guides_
+_Last updated: 2026-12-04 after 005-m2-m3-moderate-mocks-boot4_
 
 ## Architecture Overview
 - A practice pack for the 5COSC019W OOP Lab-Based Practical. Stack: Java 17, Spring Boot 3.3.5, Maven wrapper 3.9.9. **Exception: M2 and M3 (change 005) run the real exam stack, JDK 25 + Spring Boot 4.1.1** (`spring-boot-starter-webmvc`, springdoc 3.x). Temurin 25 is installed at `C:\Program Files\Eclipse Adoptium\jdk-25*`. `Mark.java` and `selfcheck.sh` give m2/m3 Maven runs a JDK 25 `JAVA_HOME` (override it with `JAVA25_HOME`).
@@ -67,6 +67,13 @@ _Last updated: 2026-11-20 after 003-d10-d11-exam-day-swagger and 004-m1-exam-con
 - An absolute `<relativePath>` doesn't resolve on Windows. To test a drill outside the repo, copy the root pom next to it.
 
 ## Recent Decisions
+- 005-m2-m3-moderate-mocks-boot4: M2 (Festival power) and M3 (Ferry deck) are mocks modelled on the module's MODERATE mock, slightly harder, on **JDK 25 + Boot 4.1.1**. Boot 4 test APIs:
+  - `@MockitoBean` is in `org.springframework.test.context.bean.override.mockito`.
+  - `@AutoConfigureMockMvc` is in `org.springframework.boot.webmvc.test.autoconfigure`.
+  - `@LocalServerPort` is in `org.springframework.boot.test.web.server`.
+  - Section C uses `java.net.http.HttpClient` + Jackson 3 (`tools.jackson.databind`), with no TestRestTemplate.
+  - springdoc **3.1.1** works on 4.1.1.
+  - Gotcha: an unmapped DELETE also gives 404 in Boot 4, so a 404 test must also `verify(service)` was called.
 - 004-m1-exam-conventions-and-guides: M1 was reworked to the module mock's conventions and the official format (120 min, Q1/Q2/Section C), with a Section C marking class. Added the exam-day guide and the concept refresher PDFs, plus README fork instructions for friends (the repo is public).
 - 003-d10-d11-exam-day-swagger: d10 and d11 got Swagger, Section C naming, the 110+10 ZIP split and an exam-day rules box. No code or test changes.
 - 002-drill-paper-pdfs: the drill and paper PDFs are committed beside their Markdown. Each lesson is split into LESSON (spoiler-free) and HINTS (hints, then viva answers). Screen-first style: light page, dark code panels.

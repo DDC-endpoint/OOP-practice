@@ -1,0 +1,13 @@
+{
+  "change": "005-m2-m3-moderate-mocks-boot4",
+  "phase": "verify",
+  "branch": "",
+  "size": "bounded",
+  "phases": {
+    "proposal": {"status":"approved","at":"2026-12-03T18:39:23Z"},
+    "spec": {"status":"done","at":"2026-12-03T18:41:35Z"},
+    "tasks": {"status":"done","at":"2026-12-03T18:41:36Z"},
+    "build": {"status":"done","at":"2026-12-03T19:01:30Z"},
+    "verify": {"status":"passed","at":"2026-12-03T19:11:49Z","verdict":"PASS"}
+  }
+}

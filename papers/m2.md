@@ -125,7 +125,7 @@ Implement the planning algorithm and return a `StagePlan`.
 
 - **Filter:** keep only acts whose `priority() >= minPriority`. Acts that are filtered out appear in **neither** `selected` nor `skipped`.
 - **Sort** the remaining acts by priority descending, then `powerUnits` ascending, then ID ascending.
-- **Traverse the complete sorted list.** Select an act if its power fits the remaining budget **and** fewer than `maxSlots` acts have been selected so far. Otherwise add its ID to `skipped` and keep checking the later acts.
+- **Traverse the complete sorted list.** Select an act if its power fits the remaining budget **and** fewer than `maxSlots` acts have been selected so far. Otherwise add its ID to `skipped` and keep checking the later acts. `skipped` lists IDs in the order they were considered.
 - Each selected act becomes a `new PlanLine(id, type, priority, powerUnits)`, where `type` is `act.getType()`.
 - Return `new StagePlan(budget, powerUsed, powerRemaining, selected, skipped)`.
 
@@ -228,11 +228,11 @@ Run them in **Swagger UI**: start `FestivalApplication`, then open `http://local
 3. Click **Execute**.
 4. Read **Server response → Code**, then the **Response body**. The **Responses** table under it only lists the codes Swagger expects, not what your app answered.
 
-`requests.http` in this folder has the same requests and the error cases (IntelliJ Ultimate HTTP Client). curl also works: `curl -i "http://localhost:8080/acts/plan?budget=60"`.
+`requests.http` in this folder has the same requests and the error cases (IntelliJ Ultimate HTTP Client). curl also works: `curl -i "http://localhost:8080/acts/plan?budget=60"`. POST changes the in-memory data, so restart the app to get back to the seed state.
 
 ## Section C – Functional verification: six checks [20 marks, LO3]
 
-Run the application and verify the endpoints in Swagger UI. Each functional check is scored when the running application shows the required output or behaviour. The checks are independent of the Section A and B source-code credit.
+Run the application and verify the endpoints in Swagger UI. Each functional check is scored when the running application shows the required output or behaviour. The checks are independent of the Section A and B source-code credit. Start each check from a fresh start of the app (seed data only), because POST changes the in-memory data.
 
 | Ref. | Functional check | Marks |
 |---|---|---|

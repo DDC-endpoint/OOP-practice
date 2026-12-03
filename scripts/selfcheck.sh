@@ -13,6 +13,9 @@ fail() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }
 skip() { echo "SKIP  $* (not built)"; }
 
 mvn_root() { (cd "$1" && ./mvnw -q -B "${@:2}" >"$TMP/mvn.log" 2>&1); }
+# M2/M3 run the real exam stack (JDK 25 + Boot 4.1.1). Everything else stays on JDK 17.
+JDK25="${JAVA25_HOME:-$(ls -d "/c/Program Files/Eclipse Adoptium"/jdk-25* "/c/Program Files/Java"/jdk-25* 2>/dev/null | head -1)}"
+jdk_for() { case "$1" in m2|m3) echo "${JDK25:-$JAVA_HOME}" ;; *) echo "$JAVA_HOME" ;; esac; }
 
 TMP="$(mktemp -d)"
 WT="$TMP/solutions"
@@ -20,7 +23,7 @@ cleanup() { git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1; rm -rf
 trap cleanup EXIT
 
 DRILLS=$(ls -d drills/d[0-9][0-9]-* 2>/dev/null)
-declare -A PAPERS=( [m1]="mock-papers/M1-courier" [p1]="past-papers/P1-parking" [p2]="past-papers/P2-drone" [p3]="past-papers/P3-scheduler" )
+declare -A PAPERS=( [m1]="mock-papers/M1-courier" [m2]="mock-papers/M2-festival-power" [m3]="mock-papers/M3-ferry-deck" [p1]="past-papers/P1-parking" [p2]="past-papers/P2-drone" [p3]="past-papers/P3-scheduler" )
 
 # Per-module surefire summary: prints "<tests> <failures+errors>".
 module_counts() {
@@ -47,7 +50,7 @@ if [ -n "$DRILLS" ]; then
 else skip "AC-1 drills"; fi
 for id in "${!PAPERS[@]}"; do
   p="${PAPERS[$id]}"; [ -f "$p/pom.xml" ] || { skip "AC-1 $p"; continue; }
-  if mvn_root "$p" test-compile; then pass "AC-1 $p compiles"; else fail "AC-1 $p does not compile"; fi
+  if JAVA_HOME="$(jdk_for "$id")" mvn_root "$p" test-compile; then pass "AC-1 $p compiles"; else fail "AC-1 $p does not compile"; fi
 done
 
 # ---------- solutions worktree ----------
@@ -63,7 +66,7 @@ if git show-ref --verify --quiet refs/heads/solutions; then
   fi
 
   # ---------- AC-3/AC-4: marking scores ----------
-  for id in m1 p1 p2 p3; do
+  for id in m1 m2 m3 p1 p2 p3; do
     p="${PAPERS[$id]}"
     if [ ! -d "marking/$id" ] || [ ! -f "$p/pom.xml" ]; then skip "AC-3 $id marking"; continue; fi
     for side in solutions starter; do

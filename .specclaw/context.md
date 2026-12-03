@@ -3,8 +3,8 @@
 _Last updated: 2026-11-20 after 003-d10-d11-exam-day-swagger and 004-m1-exam-conventions-and-guides_
 
 ## Architecture Overview
-- A practice pack for the 5COSC019W OOP Lab-Based Practical. Stack: Java 17, Spring Boot 3.3.5, Maven wrapper 3.9.9.
-- **The real exam** (official exam-day instructions, 2026-11-19) is 120 minutes: 110 to code and test, then the final 10 only for the ZIP and the Blackboard upload. It runs JDK 25 + IntelliJ Ultimate, in the order Q1 Section A (Java/OOP) → Q2 Section B (Spring/REST) → Section C (functional verification). The starter includes Swagger UI, and the student creates exactly ONE new class. The module team's own mock uses Spring Boot 4.1.1. The pack stays on JDK 17 / Boot 3.3.5, because JDK 25 isn't on the dev PC; lessons say the code is the same.
+- A practice pack for the 5COSC019W OOP Lab-Based Practical. Stack: Java 17, Spring Boot 3.3.5, Maven wrapper 3.9.9. **Exception: M2 and M3 (change 005) run the real exam stack, JDK 25 + Spring Boot 4.1.1** (`spring-boot-starter-webmvc`, springdoc 3.x). Temurin 25 is installed at `C:\Program Files\Eclipse Adoptium\jdk-25*`. `Mark.java` and `selfcheck.sh` give m2/m3 Maven runs a JDK 25 `JAVA_HOME` (override it with `JAVA25_HOME`).
+- **The real exam** (official exam-day instructions, 2026-11-19) is 120 minutes: 110 to code and test, then the final 10 only for the ZIP and the Blackboard upload. It runs JDK 25 + IntelliJ Ultimate, in the order Q1 Section A (Java/OOP) → Q2 Section B (Spring/REST) → Section C (functional verification). The starter includes Swagger UI, and the student creates exactly ONE new class. The module team's own mock uses Spring Boot 4.1.1. The drills, P1–P3 and M1 stay on JDK 17 / Boot 3.3.5; lessons say the code is the same.
 - **Drills.** Each drill (`drills/dNN-*`) is a module of the root aggregator `pom.xml` (`edu.practice:oop-practice`). It contains:
   - `LESSON.md`, with front matter and five sections: idea, worked example, task, hints, viva.
   - A starter in `src/main`.

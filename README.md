@@ -79,6 +79,7 @@ Terminal alternative: `./mvnw -pl drills/d01-classes-constructors test` (Windows
 | **M1 Courier** | `mock-papers/M1-courier` | **mock in the official format and the module mock's conventions:** 120 min, Q1/Q2/Section C, plain classes (no records, no `dto`), `GlobalExceptionHandler` + `ErrorResponse`, `/parcels` on port 8080, Swagger at `/swagger-ui.html` |
 | **M2 Festival power** | `mock-papers/M2-festival-power` | mock modelled on the module's MODERATE mock, slightly harder (ceiling maths, a slot cap, a three-key sort, query-parameter validation). **JDK 25 + Boot 4.1.1** |
 | **M3 Ferry deck** | `mock-papers/M3-ferry-deck` | same shape, slightly harder (two capacity limits, overriding a concrete method, `DELETE` → 204/404). **JDK 25 + Boot 4.1.1** |
+| **M4 Tool hire** | `mock-papers/M4-toolhire` | contributed by a friend (PR #6): the older 100-min Section A/B format with `dto`/records, Java 17. Marked, but **no model answer** yet |
 
 1. In IntelliJ: **File → Open →** the paper's folder (a separate window, like the real exam). Read `PAPER.md`.
    **M2/M3 need JDK 25.** In IntelliJ: **File → Project Structure → SDK →** pick JDK 25 (Temurin 25 is at `C:\Program Files\Eclipse Adoptium\jdk-25…`). From a terminal, set `JAVA_HOME` to it before `mvnw`. The marker finds JDK 25 on its own (or set `JAVA25_HOME`).
@@ -92,7 +93,7 @@ Terminal alternative: `./mvnw -pl drills/d01-classes-constructors test` (Windows
    Breaking any of these can stop the marking tests compiling, and in the real exam it breaks the rules.
 3. Mark it from the repo root:
    ```bash
-   java marking/Mark.java p1 past-papers/P1-parking        # m1 | m2 | m3 | p1 | p2 | p3
+   java marking/Mark.java p1 past-papers/P1-parking        # m1 | m2 | m3 | m4 | p1 | p2 | p3
    ```
    On Windows you can also run `marking\mark.cmd p1 past-papers\P1-parking`. You'll get marks per task, out of 100. The score is an estimate built from the paper's stated rules. Staff marking and the viva can differ.
 4. Find the lowest task, then redo the drill for it.

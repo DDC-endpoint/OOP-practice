@@ -23,7 +23,7 @@ cleanup() { git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1; rm -rf
 trap cleanup EXIT
 
 DRILLS=$(ls -d drills/d[0-9][0-9]-* 2>/dev/null)
-declare -A PAPERS=( [m1]="mock-papers/M1-courier" [m2]="mock-papers/M2-festival-power" [m3]="mock-papers/M3-ferry-deck" [p1]="past-papers/P1-parking" [p2]="past-papers/P2-drone" [p3]="past-papers/P3-scheduler" )
+declare -A PAPERS=( [m1]="mock-papers/M1-courier" [m2]="mock-papers/M2-festival-power" [m3]="mock-papers/M3-ferry-deck" [m4]="mock-papers/M4-toolhire" [p1]="past-papers/P1-parking" [p2]="past-papers/P2-drone" [p3]="past-papers/P3-scheduler" )
 
 # Per-module surefire summary: prints "<tests> <failures+errors>".
 module_counts() {

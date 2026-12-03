@@ -35,7 +35,7 @@ public class Mark {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 2) {
-            System.err.println("Usage: java marking/Mark.java <paper-id> <projectDir>   (paper-id: m1 | p1 | p2 | p3)");
+            System.err.println("Usage: java marking/Mark.java <paper-id> <projectDir>   (paper-id: m1 | m2 | p1 | p2 | p3)");
             System.exit(64);
         }
         String id = args[0].toLowerCase(Locale.ROOT);
@@ -105,7 +105,9 @@ public class Mark {
         List<String> cmd = new ArrayList<>();
         if (windows) { cmd.add("cmd.exe"); cmd.add("/c"); cmd.add(wrapper.toString()); }
         else { wrapper.toFile().setExecutable(true); cmd.add(wrapper.toString()); }
-        cmd.addAll(List.of("-B", "test", "-Dmaven.test.failure.ignore=true", "-Dsurefire.printSummary=false"));
+        cmd.addAll(List.of("-B", "test", "-Dmaven.test.failure.ignore=true", "-Dsurefire.printSummary=false",
+                // Lets Mockito (Task 4 @MockBean) run on JDKs newer than Byte Buddy officially supports, e.g. JDK 26.
+                "-DargLine=-Dnet.bytebuddy.experimental=true"));
         Process p = new ProcessBuilder(cmd).directory(project.toFile()).redirectErrorStream(true).start();
         List<String> lines = new ArrayList<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {

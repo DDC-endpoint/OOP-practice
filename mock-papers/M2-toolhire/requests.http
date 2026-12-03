@@ -1,0 +1,49 @@
+### M2 Tool Hire mock – demo requests (IntelliJ Ultimate HTTP Client). Start ToolHireApplication first (port 8085).
+
+### List all hires
+GET http://localhost:8085/api/hires
+
+### HandToolHire 1 -> 2800 pence, risk 1
+GET http://localhost:8085/api/hires/1/quote
+
+### PowerToolHire 3 -> 4200 pence, risk 3
+GET http://localhost:8085/api/hires/3/quote
+
+### Report, all risks -> [3,1,4,2], total 11650
+GET http://localhost:8085/api/hires/report?minRisk=1
+
+### Report with the default minRisk (1)
+GET http://localhost:8085/api/hires/report
+
+### Report, risk 2 and above -> [3,4], total 6900
+GET http://localhost:8085/api/hires/report?minRisk=2
+
+### Add a hand tool hire -> 201 Created
+POST http://localhost:8085/api/hires/hand
+Content-Type: application/json
+
+{"id":5,"reference":" ts-105 ","days":14,"dailyRatePence":300}
+
+### The new hire is quoted (3000 pence, reference TS-105)
+GET http://localhost:8085/api/hires/5/quote
+
+### Return hire 4 -> 204 No Content
+DELETE http://localhost:8085/api/hires/4
+
+### Unknown ID -> 404 NOT_FOUND
+GET http://localhost:8085/api/hires/999/quote
+
+### Bad minRisk -> 400 BAD_REQUEST
+GET http://localhost:8085/api/hires/report?minRisk=4
+
+### Invalid body (61 days) -> 400 BAD_REQUEST
+POST http://localhost:8085/api/hires/hand
+Content-Type: application/json
+
+{"id":6,"reference":"TS-106","days":61,"dailyRatePence":100}
+
+### Duplicate reference (case ignored) -> 409 CONFLICT
+POST http://localhost:8085/api/hires/hand
+Content-Type: application/json
+
+{"id":7,"reference":"ts-101","days":3,"dailyRatePence":100}

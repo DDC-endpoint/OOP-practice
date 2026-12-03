@@ -118,7 +118,7 @@ Tasks 1–3: subclasses, constructor chaining, overriding abstract **and** concr
 
 - **Filter:** when `excludeHazardous` is true, leave out every vehicle whose `hazardous()` is true. Vehicles left out this way appear in **neither** `selected` nor `skipped`.
 - **Sort** the remaining vehicles by priority descending, then `deckCm()` ascending, then ID ascending.
-- **Traverse the whole sorted list.** Select a vehicle only if its `deckCm()` fits the remaining deck **and** its `weightKg` fits the remaining weight. Otherwise add its ID to `skipped` and keep going, because a later, smaller or lighter vehicle may still fit. An exact fit is allowed.
+- **Traverse the whole sorted list.** Select a vehicle only if its `deckCm()` fits the remaining deck **and** its `weightKg` fits the remaining weight. Otherwise add its ID to `skipped` and keep going, because a later, smaller or lighter vehicle may still fit. `skipped` lists IDs in the order they were considered. An exact fit is allowed.
 - Return a `new LoadPlan(deckCm, deckUsed, deckRemaining, maxWeightKg, weightUsed, weightRemaining, selected, skipped)`. Each selected vehicle becomes a `new LoadLine(id, type, priority, deckCm, weightKg)`, where `type` comes from `getType()`.
 
 **Do not use `instanceof`, `getClass()` or any other concrete subclass check in `LoadService`.** Call `deckCm()`, `priority()` and `hazardous()` through `Vehicle` references so the algorithm works for both vehicle types. Add the Lorry 3 seed to `VehicleRepository` once your class exists.

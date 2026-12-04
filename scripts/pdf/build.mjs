@@ -118,7 +118,7 @@ function guideHtml(doc) {
   let out = titleBlock(doc.meta, doc.meta.title ?? 'Guide', 'OOP · LBP guide');
   out += block(takeH1(doc.preamble, '').rest);
   for (const s of doc.sections) out += `<h2>${inline(s.heading)}</h2>` + renderBody(s.body);
-  return out;
+  return doc.meta.compact ? `<div class="compact">${out}</div>` : out;   // `compact: true` in front matter → dense cheat sheet
 }
 
 // ---------- HTML → PDF ----------
